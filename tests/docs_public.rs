@@ -89,6 +89,17 @@ fn ci_covers_documented_public_feature_set() {
         assert!(ci.contains(command), "CI should run `{command}`");
     }
 
+    let image_job = ci
+        .split_once("  rust-test-image:")
+        .unwrap()
+        .1
+        .split_once("    steps:")
+        .unwrap()
+        .0;
+    assert!(image_job.contains("runs-on: ubuntu-24.04"));
+    assert!(!image_job.contains("if:"));
+    assert!(ci.contains("rust-test-image) result="));
+
     for phrase in [
         "requires Tesseract",
         "requires ONNX Runtime",
