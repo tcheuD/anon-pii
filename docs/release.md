@@ -37,6 +37,7 @@ Every pull request must pass:
 - `cargo test --features ner-lite,proxy`
 - `cargo test --features xlsx`
 - `cargo test --features pdf`
+- image/OCR tests on Ubuntu 24.04 with Tesseract, including ignored end-to-end OCR tests
 - `cargo test --locked --test quality_corpus`
 - `cargo test --locked --test quality_workflows`
 - `cargo run --locked --example quality_report -- --check`
@@ -48,7 +49,6 @@ Every pull request must pass:
 Main branch or manual checks additionally run:
 
 - macOS default and `ner-lite,proxy` tests
-- image/OCR tests with Tesseract, including ignored end-to-end OCR tests
 
 The ML `ner` feature requires ONNX Runtime and `ORT_DYLIB_PATH`; it is not part
 of the required PR gate. Validate it manually before a release when NER model
