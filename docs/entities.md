@@ -14,7 +14,7 @@ are documented in [Quality and claim policy](quality.md).
 | `EMAIL_ADDRESS` | Email addresses | 0.9 |
 | `URL` | HTTP/HTTPS URLs | 0.9 |
 | `IP_ADDRESS` | IPv4 and IPv6 addresses (full, collapsed, link-local, loopback, IPv4-mapped) | 0.9 |
-| `PHONE_NUMBER` | International phone numbers — E.164 format with separators, parenthesized area codes (context-aware) | 0.6 |
+| `PHONE_NUMBER` | Spaced +1 numbers such as `+1 202 555 0142` without a keyword, plus international and parenthesized forms with context | 0.6 |
 | `PHONE_EXTENSION` | Phone extensions (poste, ext, extension + 3-5 digits) | 0.85 |
 | `IBAN_CODE` | Generic IBANs with mod-97 checksum validation and required context; complete compact UK IBANs also match without context | 0.7 |
 | `CREDIT_CARD` | 16-digit card numbers (Luhn validated, context-aware) | 0.7 |
@@ -102,7 +102,7 @@ Context keywords work in two modes:
 | `FR_PASSPORT` | passeport, passport, document, identite |
 | `FLIGHT_NUMBER` (IATA/ICAO) | flight, vol, departure, arrival, schedule, rotation |
 | `AIRCRAFT_REGISTRATION` (US) | aircraft, avion, registration, immat, immatriculation, tail |
-| `PHONE_NUMBER` | telephone, tel, phone, mobile, contact, call, number, whatsapp, sms, cell, fax |
+| `PHONE_NUMBER` (contextual rules) | telephone, tel, phone, mobile, contact, call, number, whatsapp, sms, cell, fax |
 | `IBAN_CODE` (generic rule) | iban, compte, account, virement, bank, banque, bancaire, transfer, swift, bic, payment, paiement |
 | `DATE_TIME` (EU format) | date, naissance, birth, born, dob, expir, valid, depart, arrive, issued, delivre |
 | `CREDIT_CARD` | card, carte, credit, debit, payment, paiement, cb |

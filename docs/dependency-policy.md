@@ -9,22 +9,28 @@ This project treats dependency advisories as release blockers.
 - `cargo deny check` must exit successfully. Warnings are acceptable only when they are reviewed and noted here.
 - Lockfile-only updates are acceptable when they move a transitive dependency to a patched version inside the existing semver range.
 
-## Current Advisory Status
+## v0.3.11 dependency changes
 
-- `rustls` was updated from `0.23.41` to `0.23.45` for RUSTSEC-2026-0285 (TLS 1.3 handshake messages accepted across encryption levels). It is used by the optional proxy's `reqwest` stack and the ML NER `ureq` stack. No advisory ignore was added.
-- `rustls-webpki` is now `0.103.15`; this retains the prior fixes for RUSTSEC-2026-0049, RUSTSEC-2026-0098, RUSTSEC-2026-0099, and RUSTSEC-2026-0104.
-- `rand` was updated from `0.9.2` to `0.9.3`, which satisfies the fixed range for RUSTSEC-2026-0097. It remains a transitive dependency through the optional `tokenizers` and `lopdf` graphs, and it can also appear in the `reqwest` lockfile graph.
-- The yanked `chacha20 0.10.1` was replaced with `0.10.2` in the transitive `rand 0.10.2` graph used by PDF and optional networking dependencies.
+- The minimum `serde_json` version is 1.0.157. This covers the [RawValue recursion advisory](https://rustsec.org/advisories/RUSTSEC-2026-0650.html) in builds where Axum enables that feature.
+- The lockfile updates the proxy and ML networking dependencies, including Tokio 1.54.2, rustls 0.23.49, rustls-webpki 0.103.17, URL 2.5.9, root certificates and QUIC dependencies. It also refreshes rustix and pin-project-lite.
+- Recognizer configuration uses `yaml_serde` and `libyaml-rs`, replacing `serde_yaml` and its [unmaintained parser](https://rustsec.org/advisories/RUSTSEC-2024-0449.html).
+- XLSX detection only checks the extension and ZIP signature. Removing the unused workbook parser removes its ZIP dependency. The PDF build keeps the existing jiff, rayon and time features without the unused chrono integration.
+
+## Remaining warnings
+
 - `paste 1.0.15` remains as an informational unmaintained warning, RUSTSEC-2024-0436, through optional ML NER's `tokenizers 0.23.1` and `macro_rules_attribute 0.2.2`. It is a build-time macro dependency, is not enabled in the default core or release archive features, and has no reported vulnerability in the audit snapshot. Keep this warning under review when updating `tokenizers`.
-
-## Current cargo-deny Warnings
 
 - `cargo deny check` still reports duplicate `getrandom` versions. The duplicate comes from legacy transitive support dependencies alongside the direct `getrandom 0.4` dependency. This is acceptable for launch while it remains a warning and has no active advisory.
 
 ## Verification Snapshot
 
-Recorded on 2026-10-10 after the v0.2.0 lockfile updates:
+On 2026-12-13, local `cargo audit --json` reported zero vulnerabilities and
+one informational warning for paste. `cargo deny --locked check` passed
+advisory, license, source and ban checks with the duplicate warning above.
+The RustSec database held 1,641 advisories at revision
+`9af89d8dc6de67777f9d58b78106c8add835ea2b` (2026-12-11).
+No advisory is ignored.
 
-- `cargo-audit 0.22.1 audit --json` exits 0 with zero vulnerabilities and one allowed informational warning: RUSTSEC-2024-0436 for `paste 1.0.15`.
-- Advisory database: 1,296 advisories at revision `7eebec69c352c7191b1f13eb95dd510eeca5d1de` (updated 2026-10-09).
-- Main-branch CI must rerun both advisory checks on the final release commit before tagging; a prior successful scan is not a future guarantee.
+The [dependency workflow](../.github/workflows/dependencies.yml) runs daily,
+on demand, on pull requests, on main and before archive builds. Check the
+latest run before tagging a release.

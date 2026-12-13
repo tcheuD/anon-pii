@@ -21,8 +21,8 @@ env:
   RUST_BACKTRACE: 1
 
 # Public feature coverage policy:
-# - Required PR gate: default, ner-lite+proxy, xlsx, pdf, and browser workspace tests.
-# - Main/manual only: macOS, image OCR, and security checks.
+# - Required PR gate: default, ner-lite+proxy, xlsx, pdf, browser workspace and dependency checks.
+# - Main/manual only: macOS and image OCR.
 # - Excluded from required CI: ML ner, because it requires ONNX Runtime and ORT_DYLIB_PATH.
 #   These exclusions are not part of the required PR gate.
 
@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -50,11 +50,10 @@ jobs:
   # ============================================================================
   rust-clippy:
     name: Rust Clippy
-    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -84,7 +83,7 @@ jobs:
         features: ['', 'ner-lite,proxy']
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -111,7 +110,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -132,7 +131,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install browser test driver
         run: npm install --prefix "$RUNNER_TEMP/anon-pii-browser-test" --no-save --ignore-scripts playwright@1.62.1
@@ -152,7 +151,7 @@ jobs:
         features: ['', 'ner-lite,proxy']
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -179,7 +178,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -201,7 +200,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -224,7 +223,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Tesseract
         run: sudo apt-get update && sudo apt-get install -y tesseract-ocr libtesseract-dev libleptonica-dev
@@ -252,7 +251,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -271,7 +270,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -292,7 +291,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Rust 1.88
         uses: dtolnay/rust-toolchain@1.88.0
@@ -306,51 +305,9 @@ jobs:
         run: cargo check --locked --all-targets --features ner-lite,proxy,pdf,xlsx
 
   # ============================================================================
-  # Security: cargo-deny
-  # ============================================================================
-  security-deny:
-    name: Security (cargo-deny)
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-
-      - name: Install cargo-deny
-        uses: taiki-e/install-action@787505cde8a44ea468a00478fe52baf23b15bccd # v2.75.21
-        with:
-          tool: cargo-deny
-
-      - name: Check advisories
-        run: cargo deny check advisories
-
-      - name: Check licenses
-        run: cargo deny check licenses
-
-      - name: Check bans
-        run: cargo deny check bans
-
-      - name: Check sources
-        run: cargo deny check sources
-
-  # ============================================================================
-  # Security: cargo-audit
-  # ============================================================================
-  security-audit:
-    name: Security (cargo-audit)
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-
-      - name: Install cargo-audit
-        run: |
-          curl -sSL https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv0.22.1/cargo-audit-x86_64-unknown-linux-gnu-v0.22.1.tgz | tar xz --strip-components=1
-          mv cargo-audit /usr/local/bin/
-
-      - name: Run audit
-        run: cargo-audit audit
+  # Dependency checks also run independently on a daily schedule.
+  dependencies:
+    uses: ./.github/workflows/dependencies.yml
 
   # ============================================================================
   # Summary Gate
@@ -370,17 +327,18 @@ jobs:
       - rust-build
       - rust-build-macos
       - rust-msrv
-      - security-deny
-      - security-audit
+      - dependencies
     runs-on: ubuntu-latest
     if: always()
     steps:
       - name: Check all jobs
         run: |
           # Always required
-          for job in rust-fmt rust-test quality-contract browser-workspace rust-test-xlsx rust-test-pdf rust-build rust-msrv; do
+          for job in rust-fmt rust-clippy dependencies rust-test quality-contract browser-workspace rust-test-xlsx rust-test-pdf rust-build rust-msrv; do
             result="${{ needs.rust-fmt.result }}"
             case "$job" in
+              rust-clippy) result="${{ needs.rust-clippy.result }}" ;;
+              dependencies) result="${{ needs.dependencies.result }}" ;;
               rust-test) result="${{ needs.rust-test.result }}" ;;
               quality-contract) result="${{ needs.quality-contract.result }}" ;;
               browser-workspace) result="${{ needs.browser-workspace.result }}" ;;
@@ -394,11 +352,8 @@ jobs:
               exit 1
             fi
           done
-          # May be skipped (main-only or dependabot-skip)
-          for result in "${{ needs.rust-clippy.result }}" \
-                        "${{ needs.rust-test-image.result }}" \
-                        "${{ needs.security-deny.result }}" \
-                        "${{ needs.security-audit.result }}" \
+          # May be skipped on pull requests
+          for result in "${{ needs.rust-test-image.result }}" \
                         "${{ needs.rust-test-macos.result }}" \
                         "${{ needs.rust-build-macos.result }}"; do
             if [[ "$result" != "success" && "$result" != "skipped" ]]; then

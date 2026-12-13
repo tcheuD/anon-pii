@@ -42,6 +42,16 @@ pub const GLOBAL_PATTERNS: &[PiiPattern] = &[
         context_required: false,
     },
     // ── International phone numbers (non-French) ──
+    // A standalone +1 with fixed North American grouping is distinctive
+    // enough without a keyword. Both area and exchange start with 2-9.
+    PiiPattern {
+        name: "nanp_phone_spaced",
+        entity_type: "PHONE_NUMBER",
+        pattern: r"\b{start-half}\+1 [2-9][0-9]{2} [2-9][0-9]{2} [0-9]{4}\b",
+        score: 0.6,
+        context_keywords: &[],
+        context_required: false,
+    },
     PiiPattern {
         name: "intl_phone",
         entity_type: "PHONE_NUMBER",

@@ -162,7 +162,7 @@ fn test_context_window_counts_chars_not_bytes_cjk() {
 }
 
 fn assert_phone_column(header: &str, row_prefix: &str, intervening: usize, expected: bool) {
-    let phone = "+1 202 555 0142";
+    let phone = "+44 20 7946 0958";
     // Keep the header outside the local context window, even on the next line.
     let separator = format!("{}\n", "-".repeat(100));
     let input = format!(
@@ -234,7 +234,7 @@ fn test_column_header_context_boundaries_remain_required() {
     );
 
     let input = format!(
-        "{header}\n{}\n{}+1 202 555 0142",
+        "{header}\n{}\n{}+44 20 7946 0958",
         "-".repeat(100),
         " ".repeat(24)
     );

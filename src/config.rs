@@ -14,7 +14,7 @@ pub enum ConfigError {
     /// Error reading the configuration file.
     Io(std::io::Error),
     /// Error parsing YAML syntax.
-    Yaml(serde_yaml::Error),
+    Yaml(yaml_serde::Error),
     /// Invalid regex pattern in a recognizer.
     InvalidRegex {
         recognizer_name: String,
@@ -132,7 +132,7 @@ impl RecognizerConfigFile {
 
     /// Parse and validate recognizer configuration from a YAML string.
     pub fn from_yaml(yaml: &str) -> Result<Self, ConfigError> {
-        let config: RecognizerConfigFile = serde_yaml::from_str(yaml).map_err(ConfigError::Yaml)?;
+        let config: RecognizerConfigFile = yaml_serde::from_str(yaml).map_err(ConfigError::Yaml)?;
         config.validate()?;
         Ok(config)
     }
@@ -212,6 +212,23 @@ recognizers:
         assert_eq!(config.recognizers[0].patterns[0].score, 0.85);
         assert_eq!(config.recognizers[0].context_keywords.len(), 3);
         assert!(!config.recognizers[0].context_required);
+    }
+
+    #[test]
+    fn yaml_preserves_quoted_regex_and_rejects_duplicate_fields() {
+        let yaml = r"recognizers:
+  - name: ticket
+    entity_type: TICKET
+    patterns:
+      - regex: '\bCase: #\d+\b'
+        score: 0.7";
+        let parsed = RecognizerConfigFile::from_yaml(yaml).unwrap();
+        assert_eq!(parsed.recognizers[0].patterns[0].regex, r"\bCase: #\d+\b");
+        let duplicate = format!("{yaml}\n        score: 0.3");
+        assert!(matches!(
+            RecognizerConfigFile::from_yaml(&duplicate),
+            Err(ConfigError::Yaml(_))
+        ));
     }
 
     #[test]

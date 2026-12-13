@@ -1,6 +1,6 @@
 [package]
 name = "anon-pii"
-version = "0.3.10"
+version = "0.3.11"
 edition = "2024"
 rust-version = "1.88"
 description = "Local reversible PII roundtrips for support tickets and AI debugging"
@@ -27,6 +27,7 @@ include = [
     "/CONTRIBUTING.md",
     "/.gitignore",
     "/.github/workflows/ci.yml",
+    "/.github/workflows/dependencies.yml",
     "/.github/workflows/release.yml",
     "/.github/workflows/bench.yml",
     "/scripts/release-preflight.sh",
@@ -56,8 +57,8 @@ path = "src/main.rs"
 clap = { version = "4", features = ["derive"] }
 regex = "1.13.1"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-serde_yaml = "0.9"
+serde_json = "1.0.157"
+yaml_serde = "0.10.7"
 colored = "3"
 dirs = "6"
 unicode-normalization = "0.1"
@@ -67,7 +68,7 @@ aho-corasick = "1"
 base64 = "0.22.1"
 
 # Proxy mode dependencies — behind "proxy" feature, pinned for supply chain safety
-tokio = { version = "=1.52.3", features = ["full"], optional = true }
+tokio = { version = "=1.54.2", features = ["full"], optional = true }
 axum = { version = "=0.8.9", optional = true }
 reqwest = { version = "=0.12.28", default-features = false, features = ["rustls-tls", "stream"], optional = true }
 futures = { version = "0.3", optional = true }
@@ -78,10 +79,7 @@ image_crate = { package = "image", version = "=0.25.6", optional = true, default
 leptess = { version = "=0.14.0", optional = true }
 
 # PDF text extraction and redaction — behind "pdf" feature, pinned for supply chain safety
-lopdf = { version = "=0.44.0", optional = true }
-
-# XLSX spreadsheet parsing — behind "xlsx" feature, pinned for supply chain safety
-calamine = { version = "=0.36.0", optional = true }
+lopdf = { version = "=0.44.0", optional = true, default-features = false, features = ["jiff", "rayon", "time"] }
 
 # NER (ML-based) — behind "ner" feature
 ort = { version = "=2.0.0-rc.12", features = ["load-dynamic"], optional = true }
@@ -104,7 +102,7 @@ ner = ["dep:ort", "dep:tokenizers", "dep:ndarray", "dep:ureq", "ner-lite"]
 ner-lite = []
 image = ["dep:image_crate", "dep:leptess"]
 pdf = ["dep:lopdf"]
-xlsx = ["dep:calamine"]
+xlsx = []
 
 [profile.release]
 lto = true

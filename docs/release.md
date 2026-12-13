@@ -41,6 +41,7 @@ Every pull request must pass:
 - `cargo test --locked --test quality_workflows`
 - `cargo run --locked --example quality_report -- --check`
 - `cargo build --release`
+- `cargo audit` and `cargo deny --locked check`, including on Dependabot PRs
 - `node scripts/test-ticket-workspace.mjs` against the checked-in WASM (Playwright
   1.62.1 with Chromium; CI installs the driver separately and uses Google Chrome)
 
@@ -48,12 +49,14 @@ Main branch or manual checks additionally run:
 
 - macOS default and `ner-lite,proxy` tests
 - image/OCR tests with Tesseract, including ignored end-to-end OCR tests
-- `cargo audit`
-- `cargo deny check`
 
 The ML `ner` feature requires ONNX Runtime and `ORT_DYLIB_PATH`; it is not part
 of the required PR gate. Validate it manually before a release when NER model
 or ONNX Runtime integration changes.
+
+The same dependency checks run daily at 05:17 UTC and on release tags.
+A failure blocks archive builds. Review alerts between releases even if the
+most recent push was green.
 
 Wait for every main-branch CI job, including the additional jobs above, to pass
 at the intended release commit before pushing its tag. Tag verification reruns
@@ -83,6 +86,7 @@ without financial context (including field/boundary and threshold controls),
 complete URL masking with percent-encoded spaces, quotes, newlines, and query
 delimiters, including literal and singly percent-encoded HTTP(S) schemes,
 plus exact API analyze/anonymize handoff for embedded PII,
+standalone spaced +1 numbers alongside unchanged order IDs,
 wrapped-email and SQL E-string spans with format/boundary controls, and absence of a
 persisted transaction mapping. Span checks inspect both preview and actual child
 input, because exact restoration alone cannot reveal values left visible.

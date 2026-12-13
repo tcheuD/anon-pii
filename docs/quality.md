@@ -120,6 +120,19 @@ baseline. Overall, challenge, financial, and IBAN_CODE gates were tightened;
 the corpus labels remain unchanged. These are maintainer regression measurements,
 not customer adoption or production-accuracy estimates.
 
+With v0.3.11, the same corpus and default configuration measured with
+`cargo run --locked --example quality_report -- --check` report
+46 TP, 0 FP, and 0 FN, or 100.0000% measured precision and 100.0000% measured recall.
+These figures describe only the 62 fictional cases. Detection can still miss
+sensitive values in other inputs.
+
+The standalone phone rule accepts `+1 202 555 0142` without a keyword. It
+requires single spaces between the country code and the 3-3-4 digit groups,
+with area and exchange codes starting at 2-9, after normalization. A word
+character immediately before the plus or after the last digit blocks this rule.
+It scores 0.6. Other international formats still rely on context. A matching
+shape does not establish that a number is assigned or active.
+
 | Entity type | TP | FP | FN |
 |-------------|---:|---:|---:|
 | AUTH_TOKEN | 2 | 0 | 0 |
@@ -134,7 +147,7 @@ not customer adoption or production-accuracy estimates.
 | MAC_ADDRESS | 2 | 0 | 0 |
 | PASSWORD | 3 | 0 | 0 |
 | PHONE_EXTENSION | 1 | 0 | 0 |
-| PHONE_NUMBER | 3 | 0 | 1 |
+| PHONE_NUMBER | 4 | 0 | 0 |
 | SECRET_KEY | 5 | 0 | 0 |
 | URL | 4 | 0 | 0 |
 | UUID | 1 | 0 | 0 |
@@ -206,12 +219,9 @@ line can be indistinguishable from a wrapped address; review the prepared text.
 This improvement applies to v0.3.3 native archives, source builds, and the browser
 engine. Older v0.3.2 native archives do not include it.
 
-All contract cases and every non-exempt case must remain exact. The remaining
-reviewed challenge exception, context-free phone, is intentionally visible in
-the baseline.
-
-An improvement to an exception passes. Moving a miss to any other case does
-not. Baseline limits also apply overall, by tier, category, and entity type.
+The baseline now requires exact matches for all cases in both tiers.
+There are no remaining exceptions. Limits also apply overall, by tier,
+category, and entity type.
 The separate `debug-workflows-v1` corpus covers eight reversible text, JSON,
 CSV, SQL, and restore workflows.
 
