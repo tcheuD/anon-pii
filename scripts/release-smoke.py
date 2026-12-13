@@ -307,9 +307,17 @@ def main():
         require(b"[EMAIL_ADDRESS_" in outgoing, "child did not receive an email token")
         require(b"[AUTH_TOKEN_" in outgoing, "child did not receive a credential token")
 
+        source = b"value=+1 202 555 0142, order 202-555-0142"
+        expected = rb"value=\[PHONE_NUMBER_[0-9a-f]{8}\], order 202-555-0142"
+        preview = run(["run", "--dry-run"], source)
+        require(re.fullmatch(expected, preview.stdout), "unlabelled +1 preview changed")
+        child = run(["run", "--", "tee", str(observed)], source)
+        require(re.fullmatch(expected, observed.read_bytes()), "unlabelled +1 child input changed")
+        require(child.stdout == source, "unlabelled +1 roundtrip changed")
+
         # Headers beyond local context use scalar columns, not UTF-8 byte
         # columns. Accents must not break an otherwise aligned phone header.
-        phone = b"+1 202 555 0142"
+        phone = b"+44 20 7946 0958"
         for label, header, flags, detected in [
             ("accented aligned header", "Éléments déjà vérifiés  phone", [], True),
             ("ASCII aligned header", "Elements deja verifies  phone", [], True),

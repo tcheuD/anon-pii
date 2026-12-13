@@ -296,8 +296,21 @@ try {
     assert.equal(await page.locator('#try img, #try script').count(), 0);
   });
 
+  await check('spaced +1 numbers are protected without a label and orders stay intact', async () => {
+    const ticket = 'value=+1 202 555 0142, order 202-555-0142';
+    await field('ticket-source').fill(ticket);
+    await click('prepare-ticket');
+    const prepared = await input('ticket-prepared');
+    assert.match(prepared, /^value=\[PHONE_NUMBER_[a-f0-9]{8}\], order 202-555-0142$/);
+    await click('copy-ticket');
+    assert.equal(await page.evaluate(() => window.__copied.at(-1)), prepared);
+    await field('ticket-reply').fill(prepared);
+    await click('restore-reply');
+    assert.equal(await input('ticket-restored'), ticket);
+  });
+
   await check('aligned Unicode column headers provide context without accepting unrelated columns', async () => {
-    const phone = '+1 202 555 0142';
+    const phone = '+44 20 7946 0958';
     // Both positive headers put phone at scalar column 24. In the accented
     // header that is byte 30; the separator keeps it outside local context.
     for (const [header, detected] of [
@@ -733,6 +746,10 @@ try {
     assert.equal(await input('ticket-restored'), ticket, 'rejected selections must retain both kinds of mapping');
   });
 
+  const mac = process.platform === 'darwin';
+  const moveToEnd = mac ? 'Meta+ArrowDown' : 'Control+End';
+  const redoKeys = mac ? ['Meta+Shift+z'] : ['Control+Shift+z', 'Control+y'];
+
   await check('readonly output history shortcuts preserve source, manual mappings, and restoration provenance', async () => {
     const workspaceValues = () => page.evaluate(() => Object.fromEntries(
       ['ticket-source', 'ticket-prepared', 'ticket-reply', 'ticket-restored'].map(id => [id, document.getElementById(id).value]),
@@ -747,9 +764,9 @@ try {
       await click('prepare-ticket');
       if (outputField === 'ticket-prepared') {
         await field('ticket-source').focus();
-        await page.keyboard.press('Control+End');
+        await page.keyboard.press(moveToEnd);
         await page.keyboard.insertText(' queued source edit');
-        await page.keyboard.press('Control+z');
+        await page.keyboard.press('ControlOrMeta+z');
         assert.equal(await input('ticket-source'), manualSource);
         await click('prepare-ticket');
       }
@@ -760,9 +777,9 @@ try {
         await page.keyboard.insertText(replyText);
         await click('restore-reply');
         await field('ticket-reply').focus();
-        await page.keyboard.press('Control+End');
+        await page.keyboard.press(moveToEnd);
         await page.keyboard.insertText(' queued reply edit');
-        await page.keyboard.press('Control+z');
+        await page.keyboard.press('ControlOrMeta+z');
         assert.equal(await input('ticket-reply'), replyText);
         await click('restore-reply');
       }
@@ -770,7 +787,7 @@ try {
       const outcome = outputField === 'ticket-restored' ? await field('ticket-status').textContent() : '';
       await field(outputField).focus();
       // Undo and redo entries are both available in the last editable field.
-      for (const shortcut of ['Control+z', 'Control+Shift+z', 'Control+y']) {
+      for (const shortcut of ['ControlOrMeta+z', ...redoKeys]) {
         await page.keyboard.press(shortcut);
         assert.deepEqual(await workspaceValues(), expected, `${outputField}: ${shortcut}`);
         assert.equal(await page.evaluate(() => document.activeElement.id), outputField);
@@ -778,7 +795,7 @@ try {
         assert.match(status, /read-only.*ticket and mapping are unchanged/);
         if (outcome) assert.ok(status.endsWith(outcome), 'keep restored and unresolved counts visible');
       }
-      await page.keyboard.press('Control+a');
+      await page.keyboard.press('ControlOrMeta+a');
       assert.equal(await field(outputField).evaluate(element => element.value.slice(element.selectionStart, element.selectionEnd)), expected[outputField]);
       await click('copy-ticket');
       assert.equal(await page.evaluate(() => window.__copied.at(-1)), output);
@@ -793,7 +810,7 @@ try {
     }
   });
 
-  await check('editable source and reply retain native undo and both redo shortcuts', async () => {
+  await check('editable source and reply retain native undo and redo shortcuts', async () => {
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForFunction(() => document.getElementById('engstats').textContent.includes('Local engine ready'));
     const ticket = 'contact avery@example.invalid';
@@ -808,10 +825,10 @@ try {
         await click('restore-reply');
       }
       await field(id).focus();
-      await page.keyboard.press('Control+End');
+      await page.keyboard.press(moveToEnd);
       await page.keyboard.insertText(' updated');
-      for (const redo of ['Control+Shift+z', 'Control+y']) {
-        await page.keyboard.press('Control+z');
+      for (const redo of redoKeys) {
+        await page.keyboard.press('ControlOrMeta+z');
         assert.equal(await input(id), original, `${id}: native undo`);
         assert.equal(await input('ticket-restored'), '');
         assert.equal(await disabled('copy-reply'), true);

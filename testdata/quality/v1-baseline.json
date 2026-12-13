@@ -3,19 +3,19 @@
   "corpus_version": "debug-pii-v1",
   "corpus_sha256": "866c2292a7c0b5b06fb26b9bab32228dac64b5bb0c6b389ef4102194da3f03e7",
   "metrics": {
-    "min_tp": 45,
+    "min_tp": 46,
     "max_fp": 0,
-    "max_fn": 1,
+    "max_fn": 0,
     "min_precision_ppm": 1000000,
-    "min_recall_ppm": 978260
+    "min_recall_ppm": 1000000
   },
   "tiers": {
     "challenge": {
-      "min_tp": 15,
+      "min_tp": 16,
       "max_fp": 0,
-      "max_fn": 1,
+      "max_fn": 0,
       "min_precision_ppm": 1000000,
-      "min_recall_ppm": 937500
+      "min_recall_ppm": 1000000
     },
     "contract": {
       "min_tp": 30,
@@ -34,11 +34,11 @@
       "min_recall_ppm": null
     },
     "contact": {
-      "min_tp": 7,
+      "min_tp": 8,
       "max_fp": 0,
-      "max_fn": 1,
+      "max_fn": 0,
       "min_precision_ppm": 1000000,
-      "min_recall_ppm": 875000
+      "min_recall_ppm": 1000000
     },
     "financial": {
       "min_tp": 7,
@@ -176,11 +176,11 @@
       "min_recall_ppm": 1000000
     },
     "PHONE_NUMBER": {
-      "min_tp": 3,
+      "min_tp": 4,
       "max_fp": 0,
-      "max_fn": 1,
+      "max_fn": 0,
       "min_precision_ppm": 1000000,
-      "min_recall_ppm": 750000
+      "min_recall_ppm": 1000000
     },
     "SECRET_KEY": {
       "min_tp": 5,
@@ -204,13 +204,5 @@
       "min_recall_ppm": 1000000
     }
   },
-  "case_exceptions": {
-    "phone-without-context": {
-      "min_tp": 0,
-      "max_fp": 0,
-      "max_fn": 1,
-      "min_precision_ppm": null,
-      "min_recall_ppm": 0
-    }
-  }
+  "case_exceptions": {}
 }

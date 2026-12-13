@@ -206,14 +206,36 @@ fn manual_ci_runs_release_readiness_jobs() {
     for snippet in [
         "if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')",
         "rust-test-macos:",
-        "security-deny:",
-        "security-audit:",
     ] {
         assert!(
             ci.contains(snippet),
             "manual CI should run release-readiness job condition `{snippet}`"
         );
     }
+}
+
+#[test]
+fn dependency_checks_run_on_schedule_and_gate_ci_and_releases() {
+    let checks = read_workflow(".github/workflows/dependencies.yml");
+    for trigger in [
+        "workflow_call:",
+        "schedule:",
+        "cron:",
+        "cargo audit",
+        "cargo deny --locked check",
+    ] {
+        assert!(
+            checks.contains(trigger),
+            "missing dependency check: {trigger}"
+        );
+    }
+    let ci = read_workflow(".github/workflows/ci.yml");
+    let release = read_workflow(".github/workflows/release.yml");
+    for workflow in [&ci, &release] {
+        assert!(workflow.contains("uses: ./.github/workflows/dependencies.yml"));
+    }
+    assert!(ci.contains("needs.dependencies.result"));
+    assert!(!ci.contains("github.actor != 'dependabot[bot]'"));
 }
 
 #[test]
@@ -253,7 +275,7 @@ fn release_workflow_is_gated_before_build_and_publish() {
         "./scripts/release-preflight.sh",
         "verify:",
         "msrv:",
-        "needs: [verify, msrv]",
+        "needs: [verify, msrv, dependencies]",
         "cargo clippy --locked -- -D warnings",
         "cargo clippy --locked --features ner-lite,proxy -- -D warnings",
         "cargo test --locked",

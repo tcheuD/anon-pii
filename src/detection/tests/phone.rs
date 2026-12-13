@@ -61,11 +61,63 @@ fn test_intl_phone_de_with_context() {
 fn test_intl_phone_no_context_rejected() {
     let mut a = Anonymizer::new(0.0);
     // No context keyword - should NOT match (context_required)
-    let (_, dets) = a.anonymize_text("value is +1 212 555 1234 here");
+    let (_, dets) = a.anonymize_text("value is +44 20 7946 0958 here");
     assert!(
         !dets.iter().any(|d| d.entity_type == "PHONE_NUMBER"),
         "intl phone without context should be rejected: {dets:?}"
     );
+}
+
+#[test]
+fn spaced_nanp_phone_without_context_has_exact_span_and_roundtrips() {
+    let mut a = Anonymizer::new(0.6);
+    for (prefix, phone, suffix) in [
+        ("value=", "+1 202 555 0142", ""),
+        ("", "+1 416 555 0123", "."),
+        ("Échec (", "+1 212 555 1234", ") fin"),
+        ("val=", "%2B1%20202%20555%200142", "!"),
+        ("phone: ", "+1 202 555 0142", ""),
+    ] {
+        let input = format!("{prefix}{phone}{suffix}");
+        let (prepared, found) = a.anonymize_text(&input);
+        assert_eq!(found.len(), 1, "{input}: {found:?}");
+        let detection = &found[0];
+        assert_eq!(detection.entity_type, "PHONE_NUMBER");
+        assert_eq!(detection.original, phone);
+        assert_eq!(
+            detection.start..detection.end,
+            prefix.len()..prefix.len() + phone.len()
+        );
+        assert_eq!(detection.score, 0.6);
+        assert!(!prepared.contains(phone));
+        assert_eq!(a.mapping.restore_bracketed(&prepared), input);
+    }
+    let mut strict = Anonymizer::new(0.7);
+    for input in ["value=+1 202 555 0142", "phone: +1 202 555 0142"] {
+        assert_eq!(strict.anonymize_text(input).0, input);
+    }
+}
+
+#[test]
+fn spaced_nanp_phone_requires_complete_fields_and_boundaries() {
+    let mut a = Anonymizer::new(0.0);
+    for input in [
+        "order 202-555-0142",
+        "ref+1 202 555 0142",
+        "+1 202 555 0142A",
+        "+1 202 555 01423",
+        "+1 102 555 0142",
+        "+1 202 055 0142",
+        "+1 202\n555 0142",
+        "+1 202 555 014",
+        "+12025550142",
+    ] {
+        let (_, found) = a.anonymize_text(input);
+        assert!(
+            !found.iter().any(|d| d.entity_type == "PHONE_NUMBER"),
+            "{input}: {found:?}"
+        );
+    }
 }
 
 #[test]
@@ -213,8 +265,7 @@ fn test_intl_phone_multiple_context_keywords() {
 #[test]
 fn test_intl_phone_not_confused_with_math() {
     let mut a = Anonymizer::new(0.0);
-    // "+1 212 555 1234" without any context should NOT match
-    let (_, dets) = a.anonymize_text("result is +1 212 555 1234 end");
+    let (_, dets) = a.anonymize_text("result is 8+1 212 555 1234 end");
     assert!(
         !dets.iter().any(|d| d.entity_type == "PHONE_NUMBER"),
         "phone without context in math-like text should be rejected: {dets:?}"
