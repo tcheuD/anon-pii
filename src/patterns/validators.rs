@@ -629,10 +629,7 @@ pub fn valid_in_gstin(s: &str) -> bool {
         Ok(n) => n,
         Err(_) => return false,
     };
-    if !(1..=37).contains(&state) && state != 97 {
-        return false;
-    }
-    true
+    matches!(state, 1..=37 | 97)
 }
 
 /// KR_RRN (Resident Registration Number) checksum validation.
